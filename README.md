@@ -189,3 +189,11 @@ Individual components, artwork, and theme assets retain their respective license
 🧡 Happy browsing! 🧡
 
 *This website is best viewed in Kousaka Navigator.*
+
+## ☆ First amd64 prerelease
+
+Kousaka Navigator 35.1.0 is available as an amd64 Ubuntu 12.04 prerelease.
+It includes a matching frozen source bundle with the pinned UXP source. WSLg
+and an SSE2-only QEMU launch check have passed; physical Precise hardware
+validation is still pending. See the [release notes](apps/navigator/RELEASE-NOTES-35.1.0-pre1.md)
+and [compliance audit](apps/navigator/COMPLIANCE-AUDIT.md).

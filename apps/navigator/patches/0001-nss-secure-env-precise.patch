@@ -1,0 +1,14 @@
+--- a/platform/security/nss/lib/freebl/stubs.c
++++ b/platform/security/nss/lib/freebl/stubs.c
+@@ -580,7 +580,11 @@ PR_GetEnvSecure_stub(const char *var)
+ #ifdef __USE_GNU
+-    return secure_getenv(var);
++    /* Precise's glibc predates secure_getenv. Match NSPR's legacy fallback. */
++    if (getuid() != geteuid() || getgid() != getegid()) {
++        return NULL;
++    }
++    return getenv(var);
+ #else
+     return getenv(var);
+ #endif
+ }
