@@ -3,7 +3,9 @@
 This amd64 package is for Ubuntu 12.04 LTS (Precise) testing. It is based on
 Pale Moon 35.1.0 and UXP, uses GTK2, and targets the Precise glibc 2.15
 userspace. It is independently branded and is not an official Pale Moon
-release.
+release. The package metadata version is `35.1.0~kousaka4+precise1`.
+GitHub attachment filenames represent the Debian `~` version separator with
+a period.
 
 The user tested the branded browser in WSLg: the Navigator name, icon, Oreimo
 theme, About artwork, and `KousakaNavigator` HTTP product token passed. The
@@ -34,8 +36,8 @@ no broader license is asserted for that image.
 
 ## Files
 
-- `kousaka-navigator_35.1.0~kousaka4+precise1_amd64.deb` — amd64 package.
-- `kousaka-navigator_35.1.0~kousaka4+precise1_source.tar.xz` — frozen source
+- `kousaka-navigator_35.1.0.kousaka4+precise1_amd64.deb` — amd64 package.
+- `kousaka-navigator_35.1.0.kousaka4+precise1_source.tar.xz` — frozen source
   corresponding to the package, including pinned UXP and private GCC runtime
   source inputs.
 - Matching `.sha256` files — checksums for both assets.
