@@ -1,43 +1,37 @@
-# Kousaka Navigator
+# Kousaka Navigator on Debian Jessie
 
-This directory contains Navigator-specific work: the Pale Moon source checkout,
-its Precise configuration and compatibility patch, Kousaka branding, build and
-package scripts, and local browser packages. The source checkout and generated
-build products are local-only and ignored by the repository.
+The Linux release target is Debian 8 Jessie amd64 and Kousaka Linux
+(kirino), with GTK 2.24, glibc 2.19 and an SSE2 baseline. The first
+Precise release is preserved for existing users. Its build results
+belong to that release.
 
-## Build
+## Where is the browser?
 
-The shared Precise chroots and isolated compiler/toolchain live at the project
-root. Once the amd64 toolchain and staged Yasm are available, build with:
+The public Git repository holds the branding, recipes, audit history
+and packaging. For a complete checkout of a released browser, extract
+the matching source bundle from [Releases](https://github.com/Kousaka-Linux/Navigator/releases).
+Start in its `source/` directory and follow [SOURCE-BUILDING.md](SOURCE-BUILDING.md).
 
-```sh
-apps/navigator/scripts/build.sh amd64
-```
+| Path relative to this directory | Contents |
+| --- | --- |
+| `upstream/palemoon` | Browser build root in an extracted release |
+| `upstream/palemoon/palemoon` | Browser application and GTK2 chrome |
+| `upstream/palemoon/platform` | Matching UXP engine and NSS |
+| `branding` and `compliance` | Artwork, attribution, license texts and historical terms |
+| `config`, `scripts` and `patches` | Compiler options, branding and platform changes |
+| `packaging` and `tests` | DEB and source export, resource verification and smoke tests |
 
-The i386 configuration is available through `apps/navigator/scripts/build.sh i386`;
-an i386 release package is not yet available. Build the current local
-amd64 Debian package with:
+## Maintainers
 
-```sh
-apps/navigator/packaging/build-deb.sh
-```
+Use `PM_DIR` to point at an independent checkout. The Jessie builder
+also recognizes `build/palemoon-jessie`. Do not mix the object directories
+for different platforms. Use `scripts/build-jessie-amd64.sh` and
+`packaging/build-deb.sh amd64 jessie`. The older `scripts/build.sh` and
+`scripts/configure.sh` are historical Precise recipes.
 
-The package script runs Pale Moon's `mach package` step by default. Set
-`SKIP_BROWSER_PACKAGE=1` only when repackaging an already-built matching
-`dist/bin` tree with updated Debian metadata; the source archive manifest records
-the package and browser source correspondence.
-
-Packages and checksums are written to `apps/navigator/release/`. They are
-local build outputs; authorized GitHub prerelease assets are published
-separately. Branding and manual-test details are in [BRANDING.md](BRANDING.md);
-shared compatibility and project status are in [the progress record](../../docs/PROGRESS.md).
-
-## Layout
-
-- `upstream/palemoon/`: local Pale Moon checkout and generated object trees
-- `config/`, `patches/`: Navigator build settings and Precise compatibility
-- `branding/`: app artwork, attribution, and browser branding assets
-- `scripts/`, `packaging/`: Navigator build and Debian package recipes
-- `build/`: generated i386 configuration and package inspection data
-- `release/`: local Navigator `.deb` files and checksums
-- `source-assets/`: original locally supplied artwork inputs
+Run `packaging/build-source-bundle.sh` from a release workspace containing
+both Git checkouts at the recorded pins, the built package and the compiler
+source inputs. The exporter checks modified paths and explicitly carries
+the renamed resources and theme. Review any untracked files before adding
+them to the export list. Check the extracted archive and packaged resources
+before publication. See [RELEASE-READINESS.md](RELEASE-READINESS.md).

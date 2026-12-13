@@ -1,10 +1,10 @@
 # Kousaka Navigator prerelease compliance audit
 
-Updated: 2026-12-08
+Updated 2026-12-13
 
 ## Product identity and attribution
 
-The user has confirmed that the visible product name, icon, default Persona,
+The first prerelease tester confirmed that the visible product name, icon, default Persona,
 About artwork, and `KousakaNavigator` HTTP product token pass the WSLg branding
 check. The desktop file, package name, launcher, executable basename, icon
 installation path, and private library directory use Kousaka Navigator names.
@@ -46,7 +46,7 @@ of affiliation. The full notice is retained in the frozen source bundle.
 
 ## Installed package and embedded resources
 
-The kousaka4 package was extracted and inspected. Its desktop file, launcher,
+The original kousaka4 package was extracted and inspected. Its desktop file, launcher,
 package name, executable, and `/usr/lib/kousaka-navigator/` installation tree
 use Kousaka names. The application resource archives are named
 `kousaka-navigator.res`; they contain no `services/sync`, `weave/sync`, or
@@ -63,14 +63,19 @@ attribution; the package does not use them as product brands.
 
 ## Corresponding source
 
-The frozen source recipe includes the exact Pale Moon base commit, pinned UXP
-submodule tree, local tracked modifications and the separately copied
-untracked theme frame, app configuration, Precise compatibility patch,
-branding sources, package/build scripts, and build-infrastructure recipes.
-Its manifest records the package SHA-256, target, compiler, and assembler.
-The source bundle uses a buildable workspace layout and includes the exact
-toolchain source inputs. Its manifest package hash matches the `.deb`, and its
-adjacent SHA-256 sidecar verifies the source asset.
+The first Precise archive omitted three newly named resources. Its Git
+patches recorded deletion of the original files. The corrected source-r2
+archive restores kousaka.xhtml, kousaka.dtd and duckduckgo-kousaka.xml.
+All three matched the published Precise DEB. Keep the original release
+history and point users to the corrected archive.
+
+For Jessie, export the exact Pale Moon and UXP pins, both working-tree
+diffs, the three renamed files and the theme image. Fail on unexpected
+untracked files. Verify the recovered resources against the installed
+browser archives and search directory. The dedicated source asset includes
+the compiler and assembler sources, build scripts, branding inputs and
+per-file hashes. SOURCE-MANIFEST.txt identifies the corresponding DEB by
+SHA-256. The two supplemental Git patches alone are incomplete.
 
 ## Upstream services
 
@@ -111,8 +116,9 @@ substitutes for the live policy or legal advice.
 
 ## Release disposition
 
-The project owner authorized the About artwork for this prerelease; a separate
-reuse license is not asserted. Sync is compiled out and is not a Navigator
-feature. The Debian maintainer is taken from the Navigator repository's public
-commit metadata. Final package metadata, resource inspection, and the matching
-source bundle are still being verified for this release candidate.
+The Jessie revision continues the independently branded Linux prerelease.
+The existing About artwork is included under the project owner's
+authorization for this prerelease. No separate reuse license is asserted.
+The package maintainer contact is Project Kousaka (kousaka@kozume.moe).
+Sync and automatic browser updates remain disabled at build time.
+See [release readiness](RELEASE-READINESS.md) for the scope of testing.

@@ -1,6 +1,6 @@
 # Kousaka Navigator branding milestone
 
-Updated: 2026-12-08
+Updated 2026-12-13
 
 ## Product identity
 
@@ -39,24 +39,14 @@ Updated: 2026-12-08
 
 - Pale Moon source commit: `2ff220f69771d9b2c00262119473602387469b0b`.
 - UXP source commit: `719b9d6dcde5eb89416e98e59c66d107b44d11c6`.
-- Built for Ubuntu 12.04 Precise amd64, GTK2, and an SSE2 baseline using the
-  isolated GCC 11.5.0 toolchain and Precise sysroot.
-- Browser build completed successfully with zero compiler warnings.
-- Native package: `release/kousaka-navigator_35.1.0~kousaka4+precise1_amd64.deb`.
-- SHA-256: `b84550cd9f78c4e19ac0631ade566d162041f8c9b817edea09d871362910ad6b`.
-- Package metadata and contents were inspected; the package includes the
-  branded launcher, icon, original icon and theme sources, license notices,
-  and the generated browser resource archive. The package checksum verifies.
-- WSLg checks confirmed the product name, window title, About art, default
-  theme, UA, new-tab page, About page, and rebranded connection-error page.
-  A fresh profile shows Kousaka project/release bookmarks and generic browser
-  folders. Existing profiles retain their earlier bookmarks by design.
-  YouTube playback worked, though JavaScript-heavy YouTube pages were slow.
-  Stock Precise hardware has not been tested.
-- i386 browser packaging remains outstanding. No external publication has
-  occurred. The independent-derivative licensing and branding assessment is
-  documented in [the compliance audit](COMPLIANCE-AUDIT.md) and
-  [release readiness](RELEASE-READINESS.md).
+- Debian 8 Jessie amd64, GTK2, glibc 2.19 and SSE2. The original Ubuntu
+  Precise release remains available separately.
+- Jessie configures the explicit product token and writes UAName after
+  applying the display name. Check the final application.ini and actual
+  HTTP headers in both native and Firefox-compatible modes.
+- The earlier WSLg visual review covered the icon, title, About artwork,
+  error pages, new tab page, theme and fresh bookmarks. Existing profiles
+  retain earlier bookmarks. Retest these on each new target.
 
 ## Manual test checklist
 
@@ -74,8 +64,8 @@ Updated: 2026-12-08
    project/release bookmarks, and vendor/support links use the Navigator
    repository. Existing profile bookmarks are preserved.
 5. Confirm the HTTP User-Agent contains the truthful `KousakaNavigator`
-   product token. Also check that the profile directory remains the same one
-   used by the earlier Pale Moon test build.
+   product token. Verify that upgrading Navigator preserves its own existing
+   profile without taking over any upstream browser profile.
 6. Recheck ordinary browsing, HTTPS certificates, video playback, and two-tab
    operation with the branded package.
 

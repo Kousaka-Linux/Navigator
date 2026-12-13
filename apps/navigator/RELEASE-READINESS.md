@@ -1,84 +1,46 @@
-# Kousaka Navigator release readiness
+# Jessie release gates
 
-Updated: 2026-12-08
+This checklist applies to 35.1.0 pre2, Debian Jessie amd64. Record results
+in the release notes. The original Precise notes are historical.
 
-## Prerelease candidate
+## Freeze
 
-- Product version: `35.1.0~kousaka4+precise1`.
-- Architecture: amd64 only. The i386 build is not ready.
-- User-confirmed WSLg checks: Kousaka Navigator name, icon, Oreimo theme,
-  About artwork, and `KousakaNavigator` product token; several contemporary
-  websites and one YouTube video loaded. The new-tab page, About page,
-  connection-error page, Sync absence, and fresh-profile Kousaka bookmarks
-  also passed visual review. YouTube JavaScript was slow.
-- No physical Ubuntu 12.04 hardware, older GPU, or broad-site validation yet.
-- The current build target uses `-march=x86-64 -msse2`. QEMU's strict SSE2
-  profile (SSE3, SSSE3, SSE4.x, POPCNT, AVX, and AVX2 disabled) launched the
-  browser and loaded the Kousaka project home page. Static inspection finds
-  optional AVX-family and higher-ISA routines in libxul/media libraries; this
-  smoke run does not exercise every JavaScript, codec, or graphics code path.
-  The upstream official amd64 build requirements now say AVX.
+1. Verify the full source pins in [BRANDING.md](BRANDING.md). Check the
+   platform gitlink and both working trees. Keep build objects outside
+   the export. Review any files missed by a tracked diff.
+2. Apply the branding recipe and use `packaging/export-browser.sh` to
+   populate an empty directory. Archive and extract that tree into a new
+   workspace before building. Follow [SOURCE-BUILDING.md](SOURCE-BUILDING.md).
+3. Confirm the package metadata, runtime libraries, glibc symbol floor,
+   artwork notices, disabled Sync, all four app identity fields, first-run
+   bookmarks, search definition and credits. Inspect the installed DEB,
+   including both optimized resource archives.
+4. Verify the Debian package corresponds to the frozen inputs. Generate the
+   release asset with `packaging/build-source-bundle.sh` in the original
+   maintainer workspace. Compare the freshly extracted browser trees with
+   the clean pre-build export. Check FILES.sha256, both pins and the binary
+   digest. Run the resource check again on the extraction.
 
-## Branding and attribution
+## Runtime
 
-The installed desktop entry, package, launcher, executable basename, icon path,
-private library directory, product-facing About content, first-run bookmarks,
-and search referral tags use Kousaka naming. `MOZ_APP_VENDOR` and
-`MOZ_APP_BASENAME` now give the new default profile/cache roots Kousaka names.
-Sync is not a Navigator feature: `--disable-sync` compiles out its UI and
-implementation, and the package ships no Sync service endpoint configuration.
-The opaque upstream application GUID remains
-for extension compatibility. The About dialog retains factual credit to Pale
-Moon and UXP.
+Use a disposable Jessie root. Test installation, upgrade from the local
+Jessie package, removal, reinstall and dependency resolution. Exercise
+both native and Firefox-compatible HTTP identity, JavaScript, CSS, audio
+loading, valid TLS and rejection of an untrusted issuer and wrong hostname.
+Repeat the browser smoke test under QEMU with extensions beyond SSE2 masked.
+Optional optimized routines may remain in the binary. Single-page tests
+cannot establish the behavior of every JIT, decoder or graphics path.
 
-The icon carries Everaldo Coelho's attribution and LGPL-2.1-or-later notice.
-The adapted Persona credits K-rey83, retains the source XPI and full CC BY-SA
-3.0 text. The project owner authorized the supplied About image for this
-prerelease; no separate license or reuse permission is asserted for it. The UA
-retains Goanna as a factual engine identifier. UXP's common-law trademark
-notice is included in package documentation.
+Retain prerelease status until real hardware has been checked with these
+specific bytes. Earlier WSLg and Dell results belong to earlier packages.
+Run the [manual checklist](RELEASE-NOTES-35.1.0-pre2.md) and log any
+skips or regressions. The upstream automated test suite is disabled in
+the release configuration.
 
-## Source and license correspondence
+## Publish
 
-The frozen source bundle recipe includes the exact Pale Moon base and pinned UXP
-submodule, local modifications, app configuration, patches, project scripts,
-branding originals and notices, the GCC 11.5.0 source archive required for the
-private runtime libraries, and Yasm's source archive. Its manifest links the
-resulting package checksum to the upstream commits and build inputs. The final
-kousaka4 archive was generated, its manifest matches the package SHA-256, and
-its sidecar checksum verifies.
-
-The project treats Navigator as an independently branded derivative compiled
-from MPL-covered source, not redistribution of an official Pale Moon binary.
-The separate redistribution terms' point 12 calls for significantly different
-branding and a significantly different product name; Navigator uses those.
-The terms snapshot and required source/license notices are retained in
-`compliance/`. No additional permission request is planned for this independent
-distribution.
-
-Pale Moon Sync's Terms of Service prohibit third-party desktop clients from
-using that service absent written permission. The Sync feature is excluded
-entirely from Navigator, rather than offered as a dormant or disabled option.
-The archived Terms of Service and redistribution terms
-are in `compliance/` with checksum sidecars. Other upstream add-on and
-blocklist endpoints remain documented dependencies; the terms reviewed here
-do not impose the same third-party-client prohibition on those endpoints.
-
-## Packaging and repository
-
-The package recipe uses the repository's public maintainer identity,
-`Alexis Estherose <alexis@estherose.online>`, preserves applicable license and
-attribution files, and generates an adjacent SHA-256 checksum. The Navigator
-source commit is published on the repository's `main` branch and tagged
-`v35.1.0-pre1`. The release includes the reviewed project source and explicit
-frozen source bundle; GitHub's autogenerated source archive omits UXP
-submodule contents.
-
-## Current gate
-
-The compliance concerns raised in this audit have been addressed in the
-candidate recipes: the About artwork has owner authorization, Sync is not part
-of the product, and independent branding/source attribution is documented.
-Package/source inspection and the strict SSE2 QEMU startup check passed. The
-WSLg visual review passed. Hardware validation remains pending, so the release
-is a prerelease and states that limitation clearly.
+Use an authorized GitHub draft with the reviewed Git commit, new release
+tag, amd64 DEB, dedicated corresponding source archive, attribution,
+release notes and SHA256SUMS. Download and verify before making it a
+prerelease. Do not replace existing public assets. The old Precise release
+has a separate corrected source-r2 archive for its existing binary.

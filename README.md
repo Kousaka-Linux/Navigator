@@ -4,13 +4,13 @@
 
 **Welcome to the World Wide Web! Again.**
 
-It's 2026. Netscape is dead, GTK2 is supposedly obsolete, and Ubuntu 12.04 hasn't received an official update in years.
+It's 2026. Netscape is dead, GTK2 is supposedly obsolete, and Debian Jessie has been enjoying a quiet retirement for years.
 
 Unfortunately, nobody asked Kirino.
 
-Kousaka Navigator is an independently maintained browser based on Pale Moon and the Unified XUL Platform (UXP), bringing contemporary web browsing to classic Linux systems.
+Kousaka Navigator is an independently maintained browser based on Pale Moon and the Unified XUL Platform (UXP), bringing contemporary web browsing to Debian 8 Jessie and Kousaka Linux (kirino).
 
-Yes, it runs on Ubuntu 12.04.
+Yes, Debian 8. The one from 2015.
 
 No, that isn't a typo.
 
@@ -36,6 +36,23 @@ Was it worth it?
 
 Absolutely.
 
+## ☆ Get Navigator
+
+Download the amd64 DEB from the [Jessie prerelease](https://github.com/Kousaka-Linux/Navigator/releases/tag/v35.1.0-pre2).
+Save SHA256SUMS alongside it. In that directory, verify the downloaded
+files and install with Jessie’s dpkg.
+
+```sh
+grep '  kousaka-navigator_35.1.0.kousaka5+jessie2_amd64.deb$' SHA256SUMS | sha256sum -c - &&
+sudo dpkg -i kousaka-navigator_35.1.0.kousaka5+jessie2_amd64.deb
+kousaka-navigator
+```
+
+Check that the DEB itself reports `OK` before installing. The package uses
+the system GTK2 theme and private C++ runtime libraries. Browser updates
+are manual. See the [release notes](apps/navigator/RELEASE-NOTES-35.1.0-pre2.md)
+for test coverage, known limitations and the hardware checklist.
+
 ## ☆ Features
 
 - Native GTK2 interface.
@@ -44,7 +61,7 @@ Absolutely.
 - Lightweight Personas, featuring Kirino and Ayase by default.
 - Authentic Crystal icon artwork, now with more orange!
 - Contemporary HTTPS support through NSS.
-- Ubuntu 12.04 and glibc 2.15 compatibility.
+- Debian Jessie amd64, glibc 2.19 and native GTK2 on MATE.
 - Modern C++ runtime without replacing system libraries.
 - SSE2 support, because your processor doesn't need AVX to deserve love.
 - Native Debian packaging.
@@ -66,9 +83,11 @@ Somewhere, a very confused browser detection library is keeping the spirit of Ne
 
 | Platform | Status |
 |---|---|
-| Ubuntu 12.04 amd64 | Working in initial userspace testing |
-| Ubuntu 12.04 i386 | Under development |
-| Physical legacy hardware | Testing pending |
+| Debian 8 Jessie / Kousaka Linux (kirino) | amd64 prerelease |
+| CPU | x86-64 with SSE2 |
+| Desktop | GTK 2.24, tested with MATE |
+| i386 | Experimental work only. No release package |
+| Physical hardware | Earlier Jessie build passed the Dell smoke test. Retest this revision |
 | An appreciation for Oreimo | Highly recommended |
 
 You do not need a contemporary Linux distribution, a modern desktop environment, or a graphics card capable of rendering individual atoms.
@@ -77,7 +96,7 @@ The objective is to keep otherwise functional computers useful.
 
 ## ☆ Does the modern web work?
 
-Our initial build has successfully visited:
+Our first Linux build visited all of these sites. Website compatibility can change between breakfast and lunch.
 
 - DuckDuckGo
 - Bluesky
@@ -85,7 +104,10 @@ Our initial build has successfully visited:
 - GitHub
 - Various browser identification and fingerprint testing websites
 
-YouTube was somewhat sluggish during WSLg testing.
+The Dell Dimension C521 test box has an Athlon 64 X2 5600+, 4 GB of RAM and
+a Radeon HD 7470. Navigator ran on it under Jessie. During earlier testing
+on the same machine, YouTube played VP9 up to 720p before
+the CPU began to struggle. The controls worked. JavaScript was still slow.
 
 Then again, YouTube has a remarkable ability to make modern computers feel obsolete, too.
 
@@ -99,11 +121,11 @@ For those who came for the engineering rather than the anime:
 - GTK 2.24
 - GCC 11.5 cross-toolchain
 - Private libstdc++ and libgcc runtime
-- glibc 2.15 target
+- glibc 2.19 target
 - Yasm 1.3.0
-- Isolated Precise build environments
+- Isolated Debian Jessie sysroot
 
-The browser is built from maintained upstream source rather than an ancient browser release with a new coat of paint.
+This prerelease uses pinned Pale Moon 35.1.0 and UXP sources. The [build guide](apps/navigator/SOURCE-BUILDING.md) explains how to get the exact source for a binary.
 
 We modernize the application, not the entire operating system.
 
@@ -113,9 +135,17 @@ We modernize the application, not the entire operating system.
 
 Because we like GTK2.
 
-**Why Ubuntu 12.04?**
+**Why Jessie?**
 
-Because the pangolin deserves better.
+Jessie gives Kousaka Linux its Debian base, MATE gives us the desktop
+we wanted, and GTK2 still looks right at home. Besides, somebody had
+to explain to Jessie why Kirino is on the toolbar.
+
+**What happened to the pangolin?**
+
+Our first prerelease targeted Ubuntu 12.04. We preserved its
+[Precise release and corrected source](https://github.com/Kousaka-Linux/Navigator/releases/tag/v35.1.0-pre1).
+The current package targets Jessie and requires glibc 2.19.
 
 **Why Kirino?**
 
@@ -129,7 +159,7 @@ According to several websites, apparently.
 
 No. Kousaka Navigator is independently maintained and independently branded.
 
-**Is my fourteen-year-old operating system magically secure now?**
+**Is my vintage operating system magically secure now?**
 
 No. Navigator is a browser, not a miracle worker.
 
@@ -189,11 +219,3 @@ Individual components, artwork, and theme assets retain their respective license
 🧡 Happy browsing! 🧡
 
 *This website is best viewed in Kousaka Navigator.*
-
-## ☆ First amd64 prerelease
-
-Kousaka Navigator 35.1.0 is available as an amd64 Ubuntu 12.04 prerelease.
-It includes a matching frozen source bundle with the pinned UXP source. WSLg
-and an SSE2-only QEMU launch check have passed; physical Precise hardware
-validation is still pending. See the [release notes](apps/navigator/RELEASE-NOTES-35.1.0-pre1.md)
-and [compliance audit](apps/navigator/COMPLIANCE-AUDIT.md).

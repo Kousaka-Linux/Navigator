@@ -20,6 +20,14 @@ for resource, source in [
     if jar[resource.encode()].read() != (pm/'palemoon'/source).read_bytes():
         sys.exit('resource mismatch: '+source)
     print('Matched', source)
+bookmarks = jar[b'defaults/profile/bookmarks.html'].read()
+project = b'https://github.com/Kousaka-Linux/Navigator'
+if project + b'/releases' not in bookmarks or b'palemoon.org' in bookmarks.lower():
+    sys.exit('unexpected first-run bookmarks')
+if jar[b'chrome/browser/content/branding/about-background.png'].read() != (
+        pm/'palemoon/branding/unofficial/content/about-background.png').read_bytes():
+    sys.exit('About artwork mismatch')
+print('Checked first-run bookmarks and About artwork')
 search = 'searchplugins/duckduckgo-kousaka.xml'
 if (browser/search).read_bytes() != (pm/'palemoon/locales/en-US'/search).read_bytes():
     sys.exit('search definition mismatch')
