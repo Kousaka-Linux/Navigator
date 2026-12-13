@@ -1,3 +1,12 @@
 /apps/navigator/upstream/
 /apps/navigator/build/
 /apps/navigator/release/*
+/tools/src/
+/tools/build/
+/tools/toolchains/
+/tools/host/
+/buildenv/jessie/amd64/
+/buildenv/ccache/
+/logs/
+/release/
+__pycache__/

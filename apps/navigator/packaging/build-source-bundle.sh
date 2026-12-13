@@ -1,128 +1,46 @@
 #!/usr/bin/env bash
+# Run at release time against the exact browser checkout used for the DEB.
 set -euo pipefail
-
-APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-ROOT_DIR="$(cd "$APP_DIR/../.." && pwd)"
-PM_DIR="$APP_DIR/upstream/palemoon"
-VERSION="${1:-35.1.0~kousaka4+precise1}"
-RELEASE_DIR="$APP_DIR/release"
-STAGE="$(mktemp -d)"
-trap 'python3 -c "import shutil,sys; shutil.rmtree(sys.argv[1], ignore_errors=True)" "$STAGE"' EXIT
-
-if [[ ! -e "$PM_DIR/.git" || ! -e "$PM_DIR/platform/.git" ]]; then
-  echo "The Pale Moon checkout and pinned UXP submodule are required." >&2
-  exit 1
-fi
-PM_COMMIT="$(git -C "$PM_DIR" rev-parse HEAD)"
-UXP_COMMIT="$(git -C "$PM_DIR/platform" rev-parse HEAD)"
-OUT="$RELEASE_DIR/kousaka-navigator_${VERSION}_source.tar.xz"
-mkdir -p "$STAGE/source/apps/navigator/upstream/palemoon" \
-  "$STAGE/source/scripts" "$STAGE/source/buildenv/precise" \
-  "$STAGE/source/tools/src" "$RELEASE_DIR"
-
-export_tree_with_working_changes() {
-  local repo="$1" target="$2" commit="$3" patch_file="$4"
-  git -C "$repo" archive --format=tar "$commit" | tar -xf - -C "$target"
-  git -C "$target" init -q
-  git -C "$target" config user.name "Kousaka source snapshot"
-  git -C "$target" config user.email "snapshot@invalid"
-  git -C "$target" add -A
-  git -C "$target" -c commit.gpgsign=false commit -qm "Pinned upstream baseline"
-  git -C "$repo" diff --ignore-submodules=all --binary --no-ext-diff "$commit" > "$patch_file"
-  if [[ -s "$patch_file" ]]; then
-    git -C "$target" apply --binary "$patch_file"
-  fi
-  python3 -c 'import shutil,sys; shutil.rmtree(sys.argv[1])' "$target/.git"
-}
-
-export_tree_with_working_changes "$PM_DIR" "$STAGE/source/apps/navigator/upstream/palemoon" \
-  "$PM_COMMIT" "$STAGE/palemoon-working.patch"
-mkdir -p "$STAGE/source/apps/navigator/upstream/palemoon/platform"
-export_tree_with_working_changes "$PM_DIR/platform" "$STAGE/source/apps/navigator/upstream/palemoon/platform" \
-  "$UXP_COMMIT" "$STAGE/uxp-working.patch"
-if [[ -f "$PM_DIR/palemoon/themes/linux/kousaka-theme-frame.jpg" ]]; then
-  install -m 0644 "$PM_DIR/palemoon/themes/linux/kousaka-theme-frame.jpg" \
-    "$STAGE/source/apps/navigator/upstream/palemoon/palemoon/themes/linux/kousaka-theme-frame.jpg"
-fi
-
-cp -a "$APP_DIR/README.md" "$APP_DIR/BRANDING.md" \
-  "$APP_DIR/RELEASE-READINESS.md" "$APP_DIR/COMPLIANCE-AUDIT.md" \
-  "$APP_DIR/RELEASE-NOTES-35.1.0-pre1.md" "$APP_DIR/SOURCE-BUILDING.md" \
-  "$STAGE/source/apps/navigator/"
-cp -a "$APP_DIR/config" "$APP_DIR/patches" "$APP_DIR/scripts" \
-  "$APP_DIR/packaging" "$APP_DIR/branding" "$APP_DIR/compliance" \
-  "$STAGE/source/apps/navigator/"
-for file in build-gcc-cross.sh precise-build-deps.sh normalize-sysroot-links.py check-elf-compat.sh probe-private-cxx17.sh stage-precise-build-tools.sh; do
-  if [[ -f "$ROOT_DIR/scripts/$file" ]]; then
-    install -m 0644 "$ROOT_DIR/scripts/$file" "$STAGE/source/scripts/$file"
-  fi
-done
-install -m 0644 "$ROOT_DIR/buildenv/precise/setup.sh" \
-  "$ROOT_DIR/buildenv/precise/README.md" "$STAGE/source/buildenv/precise/"
-install -m 0644 "$ROOT_DIR/tools/src/gcc-11.5.0.tar.xz" \
-  "$ROOT_DIR/tools/src/gcc-11.5.0.sha512" \
-  "$ROOT_DIR/tools/src/yasm-1.3.0.tar.gz" "$STAGE/source/tools/src/"
-
-PM_STATUS="$(git -C "$PM_DIR" status --porcelain --untracked-files=all | wc -l | tr -d ' ')"
-UXP_STATUS="$(git -C "$PM_DIR/platform" status --porcelain --untracked-files=all | wc -l | tr -d ' ')"
-PACKAGE="$RELEASE_DIR/kousaka-navigator_${VERSION}_amd64.deb"
-PACKAGE_SHA="not-built"
-if [[ -f "$PACKAGE" ]]; then PACKAGE_SHA="$(sha256sum "$PACKAGE" | awk '{print $1}')"; fi
-GCC_VERSION="$("$ROOT_DIR/tools/toolchains/gcc-11.5.0-amd64/bin/x86_64-linux-gnu-gcc" --version | head -1)"
-YASM_VERSION="$("$ROOT_DIR/tools/host/amd64/bin/yasm" --version | head -1)"
-ROOT_COMMIT="$(git -C "$ROOT_DIR" rev-parse HEAD)"
-cat > "$STAGE/source/SOURCE-MANIFEST.txt" <<EOF
-Kousaka Navigator source correspondence bundle
-Product/package version: $VERSION
-Package architecture: amd64 only
-Pale Moon source base commit: $PM_COMMIT
-UXP source base commit: $UXP_COMMIT
-Pale Moon source working-tree delta entries: $PM_STATUS
-UXP source working-tree delta entries: $UXP_STATUS
-Workspace recipe commit: $ROOT_COMMIT
-Target: Ubuntu 12.04 Precise amd64, GTK 2.24, glibc 2.15, SSE2 baseline
-Compiler: $GCC_VERSION
-Assembler: $YASM_VERSION
-Pinned GCC 11.5.0 source archive and checksum: tools/src/
-Pinned Yasm 1.3.0 source archive and hash are recorded in apps/navigator/scripts/build-yasm.sh
-Package SHA-256: $PACKAGE_SHA
-Build recipe: apps/navigator/scripts/build.sh amd64, then
-  apps/navigator/packaging/build-deb.sh amd64
-The exact upstream source and UXP submodule contents are included under
-apps/navigator/upstream/palemoon/. Local branding and compatibility changes
-are present in the frozen source tree. Project recipes and original artwork
-and license notices are under apps/navigator/.
-
-Validation status: WSLg and QEMU CPU emulation. The user confirmed branding,
-web browsing, and media playback in WSLg. A QEMU CPU profile restricted to
-SSE2 launched the browser and rendered its Kousaka project home page. Stock
-Precise physical hardware testing remains outstanding. This bundle does not
-imply upstream endorsement or grant rights to third-party trademarks. The
-independent source and binary distribution assessment is documented in
-apps/navigator/COMPLIANCE-AUDIT.md.
-EOF
-
-cat > "$STAGE/source/README-SOURCE.txt" <<'EOF'
-This is the frozen source corresponding to the Kousaka Navigator amd64 prerelease
-package identified in SOURCE-MANIFEST.txt. It contains the exact Pale Moon
-source base, the pinned UXP submodule source, the local source changes, project
-build configuration, patches, and required branding assets. The included
-apps/navigator/README.md is the project's user-facing README. The source tree
-is arranged as a build workspace; see apps/navigator/SOURCE-BUILDING.md.
-
-For licensing, consult the about:license sources, third-party artwork notices,
-and apps/navigator/COMPLIANCE-AUDIT.md. The source archive does not grant rights
-to Pale Moon or other third-party trademarks and does not imply upstream
-endorsement.
-EOF
-
-mkdir -p "$STAGE/source/patches"
-install -m 0644 "$STAGE/palemoon-working.patch" "$STAGE/source/patches/palemoon-working-tree.patch"
-install -m 0644 "$STAGE/uxp-working.patch" "$STAGE/source/patches/uxp-working-tree.patch"
-OUT_TMP="$STAGE/$(basename "$OUT")"
-tar --sort=name --mtime='UTC 2026-12-08' --owner=0 --group=0 --numeric-owner \
-  --format=gnu -cf - -C "$STAGE" source | xz -T4 -6 > "$OUT_TMP"
-install -m 0644 "$OUT_TMP" "$OUT"
-(cd "$RELEASE_DIR" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256")
-echo "Created $OUT"
-echo "Created $OUT.sha256"
+app=$(cd "$(dirname "$0")/.." && pwd)
+root=$(cd "$app/../.." && pwd)
+version=35.1.0~kousaka5+jessie2
+dir=${RELEASE_DIR:-$root/release/jessie}
+pkg="$dir/kousaka-navigator_${version}_amd64.deb"
+[[ $(dpkg-deb -f "$pkg" Version) == "$version" && $(dpkg-deb -f "$pkg" Architecture) == amd64 ]]
+[[ $(dpkg-deb -f "$pkg" Package) == kousaka-navigator ]]
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+out="$stage/source"
+nav="$out/apps/navigator"
+"$app/packaging/export-browser.sh" "$out"
+mkdir -p "$out/scripts" "$out/tools/src"
+cp -a "$app"/{branding,compliance,config,packaging,patches,scripts,tests,*.md} "$nav/"
+cp -a "$root/scripts/"{build-gcc-cross.sh,normalize-sysroot-links.py,check-elf-compat.sh,normalize-deb-root.sh,deb-installed-size.sh,write-deb-changelog.sh} "$out/scripts/"
+cp "$root/tools/src/"{gcc-11.5.0.sha512,gcc-11.5.0.tar.xz,yasm-1.3.0.tar.gz} "$out/tools/src/"
+cp "$root/tools/src/gcc-11.5.0/"{gmp-6.1.0.tar.bz2,isl-0.18.tar.bz2,mpc-1.0.3.tar.gz,mpfr-3.1.6.tar.bz2} "$out/tools/src/"
+(cd "$out/tools/src";grep 'gcc-11.5.0.tar.xz$' gcc-11.5.0.sha512 |sha512sum -c -
+ sha512sum -c "$root/tools/src/gcc-11.5.0/contrib/prerequisites.sha512"
+ echo '3dce6601b495f5b3d45b59f7d2492a340ee7e84b5beca17e48f862502bd5603f  yasm-1.3.0.tar.gz' |sha256sum -c -)
+# Check the actual DEB against this fresh source export.
+"$app/packaging/check-package.sh" "$pkg" "$nav/upstream/palemoon"
+dpkg-query --admindir="$root/buildenv/jessie/amd64/var/lib/dpkg" -W -f='${binary:Package}\t${Version}\n' |
+    LC_ALL=C sort >"$out/sysroot-packages.tsv"
+cp "$app/SOURCE-BUILDING.md" "$out/README-SOURCE.md"
+cp "$root/tools/src/gcc-11.5.0/"{COPYING3,COPYING.RUNTIME} "$out/tools/src/"
+cat >"$out/SOURCE-MANIFEST.txt" <<END
+Kousaka Navigator $version, Debian 8 Jessie amd64, GTK 2.24, glibc 2.19, SSE2
+$(cat "$out/patches/upstream-pins")
+Binary SHA-256: $(sha256sum "$pkg" | cut -d' ' -f1)
+Browser compiler: GCC 11.5.0 targeting x86_64-linux-gnu
+Assembler: Yasm 1.3.0
+Build instructions: apps/navigator/SOURCE-BUILDING.md
+Source inputs and modifications are already applied under apps/navigator/upstream/palemoon.
+The supplemental Git patches alone omit the explicitly exported new files.
+Independent derivative. See apps/navigator/COMPLIANCE-AUDIT.md for attribution.
+END
+(cd "$out";find . -type f ! -path ./FILES.sha256 -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > FILES.sha256)
+name="kousaka-navigator_${version/\~/.}_source.tar.xz"
+tar --sort=name --mtime='UTC 2026-12-13' --owner=0 --group=0 --numeric-owner --format=gnu -cf - -C "$stage" source |
+    xz -T4 -3 >"$stage/$name"
+mv "$stage/$name" "$dir/$name"
+(cd "$dir"; sha256sum "$name" > "$name.sha256")

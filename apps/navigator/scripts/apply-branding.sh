@@ -2,7 +2,7 @@
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-PM_DIR="$APP_DIR/upstream/palemoon"
+PM_DIR="${PM_DIR:-$APP_DIR/upstream/palemoon}"
 BRAND="$PM_DIR/palemoon/branding/unofficial"
 ASSETS="$APP_DIR/branding/assets"
 THEME="$ASSETS/ore-no-imouto"
@@ -312,6 +312,6 @@ sed -i \
   -e 's/^RemotingName=@MOZ_APP_REMOTINGNAME@$/RemotingName=kousaka-navigator/' \
   "$APPINI"
 if ! grep -q '^UAName=KousakaNavigator$' "$APPINI"; then
-  sed -i '/^Name=Pale Moon$/a UAName=KousakaNavigator' "$APPINI"
+  sed -i '/^Name=Kousaka Navigator$/a UAName=KousakaNavigator' "$APPINI"
 fi
 echo "Applied Kousaka Navigator branding to $BRAND"
